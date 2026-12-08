@@ -1237,8 +1237,8 @@ Creds to allow LLM to query database in order to respond to prompt requiring EDA
 export POSTGRES_HOST="172.24.9.235"
 export POSTGRES_PORT="5432"
 export POSTGRES_DATABASE="demo_2y"
-export POSTGRES_USER="postgres"
-export POSTGRES_PASSWORD="Ph03n1x117#"
+export POSTGRES_USER="<your_username>"
+export POSTGRES_PASSWORD="<your_password>"
 
 
 What each line means:
@@ -1247,8 +1247,8 @@ What each line means:
 • POSTGRES_HOST="172.24.9.235": Sets the IP address where the database server is running.
 • POSTGRES_PORT="5432": Sets the port number (5432 is the standard default for PostgreSQL).
 • POSTGRES_DATABASE="demo_2y": Specifies the name of the specific database to connect to.
-• POSTGRES_USER="postgres": Provides the username for authentication (here, the default admin user).
-• POSTGRES_PASSWORD="Ph03n1x117#": Provides the password for that user.
+• POSTGRES_USER="<your_username>": Provides the username for authentication (here, the default admin user).
+• POSTGRES_PASSWORD="<your_password>": Provides the password for that user.
 
 ie.
 
