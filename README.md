@@ -26,6 +26,16 @@ Airline executives must transform raw transactional tables (`bookings`, `tickets
 
 ---
 
+## Progress Summary: Optimizing Route Validity Dates (Problem Statement #1)
+
+Significant foundational data engineering, distributed pipeline migration, and analytical modeling progress has been completed toward resolving our primary operational challenge (**Optimizing Route Validity Dates Against Seasonal Demand Inflections**):
+
+* **Foundational SQL Profiling & Passenger Destination Inference (Phase 1):** Rigorous structural validation across the `demo_2y` PostgreSQL transactional tables (`bookings`, `tickets`, `segments`, `flights`, `timetable`, and `routes`) resolved key itinerary ambiguities—such as split-ticket bookings and true one-way trips—that previously misclassified layover hubs as final destinations. By engineering the `booking_destination` and `routes_ext` datasets, the pipeline calculates layover dwell hours, compares home origins against terminal arrivals to distinguish authentic origin-to-destination demand (such as true Orlando/`MCO` leisure intent) from connecting transit traffic, and captures historical route validity gaps (`days_valid`, `contiguous_ind`, `suspend_start`, and `suspend_end`).
+* **Databricks Lakehouse Migration & Time-Series Feature Engineering (Phase 2):** To overcome single-node relational bottlenecks and scale across millions of flight segments, the curated PostgreSQL tables were re-platformed into **Databricks Serverless Compute** and **Unity Catalog** (`workspace.default`) via managed Volumes and Delta Lake ingestion. Using **PySpark SQL**, transactional records are flattened into an ACID-compliant, partitioned, and `ZORDER`-optimized time-series panel (`workspace.default.route_demand_timeseries`) capturing `days_to_departure` booking velocity cohorts, `average_segment_yield`, `daily_segment_revenue`, and 7-day rolling revenue averages (`rolling_7d_revenue`).
+* **Change Point Detection Prototyping & Current Work-in-Progress (Phase 3):** The analytical workflow in `notebooks/pg airline analytics.ipynb` implements offline **Change Point Detection (CPD)** using the **Pruned Exact Linear Time (`PELT`)** algorithm via the Python `ruptures` library (`rpt.Pelt(model="l2")`) to detect structural breaks in daily route revenue curves and classify optimal seasonal start and end dates. **This solution remains actively in progress:** work is currently underway to research and integrate reasonably estimated aircraft fleet operational cost baseline data into new **Delta Lake** tables within Unity Catalog. Incorporating realistic, fleet- and route-calibrated operating cost thresholds—replacing placeholder static values—is essential to ensure accurate baseline-crossing classifications in the **Step 5: Run Change Point Detection for Route Validity (Phase 3)** workflow (corresponding to the CPD inflection analysis cell in the Databricks notebook).
+
+---
+
 ## Repository Folder Structure
 
 ```text
@@ -89,8 +99,10 @@ In Databricks Free Edition, **Unity Catalog Volumes** (`workspace.default`) repl
 
 #### Step A: Create the Managed Unity Catalog Volume
 1. Log into your **Databricks Free Edition** workspace and open **Catalog** in the left navigation sidebar.
-2. Expand **`workspace`** $ightarrow$ **`default`**.
-3. Click **Create** (top right) $ightarrow$ **Create volume**.
+2. Expand **`workspace`** $
+ightarrow$ **`default`**.
+3. Click **Create** (top right) $
+ightarrow$ **Create volume**.
 4. Enter **`local_ingest`** as the volume name, keep the volume type set to **Managed**, and click **Create**.
    * Target Volume Path: `/Volumes/workspace/default/local_ingest/`
 
