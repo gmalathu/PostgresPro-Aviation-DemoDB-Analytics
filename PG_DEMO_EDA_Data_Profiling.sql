@@ -77,12 +77,6 @@ SELECT 'timetable' as table_name, count(*) as row_count FROM demo_2y.bookings.ti
 order by table_name
 ;
 
--- Note: 'timetable' is a view. Convert to table and migrate to Databricks volume as a csv.
-
-CREATE TABLE demo_2y.bookings.tbl_timetable AS 
-SELECT * FROM demo_2y.bookings.timetable;
-
-SELECT tablename FROM pg_tables WHERE schemaname = 'bookings';
 /*
 demo_2y
 table_name			row_count
@@ -96,6 +90,44 @@ seats				1,741
 segments			27,580,257
 tickets				21,095,265
 timetable			135,571
+
+*/
+
+-- Note: 'timetable' is a view. Convert to table and migrate to Databricks volume as a csv.
+
+CREATE TABLE demo_2y.bookings.tbl_timetable AS 
+SELECT * FROM demo_2y.bookings.timetable;
+
+SELECT tablename FROM pg_tables WHERE schemaname = 'bookings';
+
+/*
+tablename
+airports_data
+seats
+airplanes_data
+tickets
+flights
+bookings
+routes
+segments
+boarding_passes
+booking_1_plus_tkt
+routes_ext
+routes_to_mco
+booking_destination_cplt
+bkng_dest_smpl_50
+booking_1tkt
+mco_booking_class_feat
+mco_booking_wo_newfeat
+booking_destination_all
+bkng_dest_all_smpl_100
+dest_all_booking_class_feat
+booking_destination
+bkng_dest_smpl_25
+inferred_dest_non_mco_smpl_25
+bookings_q3_2027
+tickets_q3_2027
+tbl_timetable
 
 */
 
